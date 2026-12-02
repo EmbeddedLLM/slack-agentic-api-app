@@ -698,11 +698,11 @@ function htmlToText(html) {
     .trim();
 }
 
-// Returns { name, kind, text?, textPath?, images: [paths], error? } for one file.
+// Returns { name, slackFileId, kind, text?, textPath?, images: [paths], error? } for one file.
 async function prepareInput(client, file, dir, taken, imageBudget) {
   const name = safeInputName(file.name || file.title || file.id, taken);
   const ext = path.posix.extname(name).toLowerCase();
-  const result = { name, kind: ext.slice(1) || 'file', images: [] };
+  const result = { name, slackFileId: file.id, kind: ext.slice(1) || 'file', images: [] };
   try {
     const { buf } = await downloadSlackFile(client, file);
     const filePath = path.join(dir, name);
@@ -914,12 +914,18 @@ async function runAgent(prompt, { tools = '', sessionFile = '', images = [], mul
     for (const file of files) content.push({ type: 'input_file', filename: `${file.name}.txt`, file_data: `data:text/plain;base64,${Buffer.from(file.nativeText, 'utf8').toString('base64')}` });
     const mimeTypes = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp' };
     const sourceImages = {};
+    const issueImages = {};
+    const issueImagePaths = new Set(issueCreation?.imagePaths || []);
     for (const [index, file] of images.entries()) {
       const mime = mimeTypes[path.extname(file).toLowerCase()];
       if (!mime) throw new UserFacingError('Unsupported image format.');
       const imageId = `image_${index + 1}`;
       sourceImages[imageId] = readFileSync(file);
       content.push({ type: 'input_text', text: `Attached image ID for create_sticker: ${imageId}` });
+      if (issueImagePaths.has(file)) {
+        issueImages[imageId] = { buffer: sourceImages[imageId] };
+        content.push({ type: 'input_text', text: `Eligible GitHub issue attachment ID: ${imageId}. Use this ID in create_github_issue.image_ids only when the requester asks to attach this image to a new issue.` });
+      }
       content.push({ type: 'input_image', image_url: `data:${mime};base64,${sourceImages[imageId].toString('base64')}`, detail: 'auto' });
     }
     const stickers = canCreateFiles && cfg.stickersEnabled;
@@ -958,7 +964,7 @@ async function runAgent(prompt, { tools = '', sessionFile = '', images = [], mul
     }
     if (issueCreation) {
       declaredTools.push(githubIssues.tool());
-      const createIssue = githubIssues.handler({ ...issueCreation, job,
+      const createIssue = githubIssues.handler({ ...issueCreation, job, images: issueImages,
         scrub: raw => redactInternalPaths(redactSecrets(raw).text).text });
       functionHandlers.create_github_issue = async (...args) => (job.githubIssueResult = await createIssue(...args));
     }
@@ -2534,7 +2540,8 @@ async function handleRequest(event, client, { explicit = true, peer = null } = {
             } };
           }
           if (!peer && !followUp && perms.createGithubIssues && githubIssues.ready()) {
-            runOpts.issueCreation = { authorize: async () => {
+            const currentFileIds = new Set((event.files || []).map(file => file.id).filter(Boolean));
+            runOpts.issueCreation = { imagePaths: inputs.filter(file => file.kind === 'image' && currentFileIds.has(file.slackFileId)).flatMap(file => file.images), authorize: async () => {
               const current = await resolveAccess(client, event.user, channel);
               return current.role.use && current.role.createGithubIssues && JSON.stringify(current.role) === job.permissionSnapshot;
             } };

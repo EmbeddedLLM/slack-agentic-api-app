@@ -38,12 +38,12 @@ export async function startBot(extraEnv = {}) {
       } else complete('', { output: [{ type: 'function_call', name: 'create_teams_meeting', call_id: 'teams_call',
         arguments: JSON.stringify({ subject: 'Design review', starts_at: null, duration_minutes: 30, attendees: mode.startsWith('teams-invites') ? ['UALICE', 'bob@example.org'] : [] }) }] });
     }
-    else if (['github-issue', 'github-issue-failure', 'github-issue-malformed'].includes(mode)) {
+    else if (['github-issue', 'github-issue-failure', 'github-issue-malformed', 'github-issue-image'].includes(mode)) {
       if (request.input.some(item => item.type === 'function_call_output')) {
         if (mode === 'github-issue-failure') return send({ type: 'error', error: { code: 'provider_error' } });
         complete(mode === 'github-issue-malformed' ? '{"name":"create_github_issue","arguments":{}}' : 'The issue is ready.');
       } else complete('', { output: [{ type: 'function_call', name: 'create_github_issue', call_id: 'github_issue_call',
-        arguments: JSON.stringify({ title: 'Login stays blank', body: 'After signing in, the page stays blank.' }) }] });
+        arguments: JSON.stringify({ title: 'Login stays blank', body: 'After signing in, the page stays blank.', image_ids: mode === 'github-issue-image' ? ['image_1'] : [] }) }] });
     }
     else if (['poll', 'poll-malformed', 'document'].includes(mode)) {
       const isPoll = mode.startsWith('poll');
@@ -77,13 +77,14 @@ export async function startBot(extraEnv = {}) {
   let ts = 1000;
   const calls = [];
   const users = {};
+  const historyMessages = [];
   const members = ['UADMIN', 'UMEM', 'UBOT'];
   const record = m => async (a = {}) => {
     calls.push({ m, a });
     if (m === 'chat.postMessage') return { ok: true, ts: `${++ts}.000100` };
     if (m === 'users.info') return { ok: true, user: { id: a.user, real_name: NAMES[a.user] || 'Nora Nobody', tz: 'UTC', ...users[a.user] } };
     if (m === 'conversations.members') return { members };
-    if (m === 'conversations.replies' || m === 'conversations.history') return { messages: [] };
+    if (m === 'conversations.replies' || m === 'conversations.history') return { messages: historyMessages };
     if (m === 'conversations.info') return { channel: { name: 'general', is_channel: true } };
     if (m === 'auth.test') return { user_id: 'UBOT', bot_id: 'B1', team_id: 'TTEST', user: 'test-bot' };
     if (m === 'files.uploadV2') return { ok: true, files: [{ ok: true, files: [{ id: 'FDOC' }] }] };
@@ -98,7 +99,7 @@ export async function startBot(extraEnv = {}) {
   await sleep(20);
   let n = 0;
   const bot = {
-    dir, app, client, calls, gateway, users, members, lastTs: '', setMode: value => { mode = value; },
+    dir, app, client, calls, gateway, users, members, historyMessages, lastTs: '', setMode: value => { mode = value; },
     agentCalls: () => gateway.requests.map(request => ({ ...request, prompt: promptText(request) })),
     mention(user, text, thread, files) {
       const event = { type: 'app_mention', user, text: `<@UBOT>${text ? ` ${text}` : ''}`, channel: 'C0TEST', ts: `${2000 + ++n}.000200`, ...(thread ? { thread_ts: thread } : {}), ...(files ? { files } : {}) };
