@@ -19,6 +19,8 @@ Roles with `web_search` receive these GitHub tools when the label is enabled. Gi
 
 MCP improves direct access to GitHub; it does not accelerate language-model generation. The progress message reports drafting character counts, and document requests have a separate configurable allowance described in [gateway timeouts](./gateway#request-timeouts). GitHub rate limits and token expiration still apply.
 
+For opening issues in a private repository, see [create-only GitHub issues](./github-issues). That function uses its own repository-scoped token and a fixed GitHub API operation; it does not expand this public MCP server’s permissions.
+
 ## AgentKanban board
 
 The app connects to the authenticated MCP endpoint at `https://agentkanban.embeddedllm.com/mcp`.

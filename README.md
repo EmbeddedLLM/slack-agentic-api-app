@@ -6,6 +6,7 @@ A self-hosted Slack assistant built on [Agentic API](https://github.com/vllm-pro
 
 - Slack mentions, DMs, threaded memory, role permissions, job limits and cancellation.
 - [Interactive polls and bookmarked Markdown documents](docs/polls-and-documents.md), using local function tools over the gateway WebSocket.
+- [GitHub issue submission](docs/github-issues.md): let members open issues in one private repository through a dedicated create-only function and separate token.
 - [Teams meetings and invitations](docs/teams-meetings.md): sign in privately, create a call and invite people by email or Slack @mention. The confirmed join link returns to the request thread. Requires one-time Microsoft app setup.
 - You.com web search through the gateway, with cited results.
 - Optional [official GitHub MCP](docs/mcp.md) for public repository, issue and PR research.

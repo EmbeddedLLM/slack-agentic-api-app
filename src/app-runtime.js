@@ -10,7 +10,7 @@ export function gatewayCommand(root, inherited = process.env) {
   let file = {};
   try { file = dotenv.parse(readFileSync(path.join(root, '.env.gateway'))); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
-  const env = Object.fromEntries(Object.entries({ ...file, ...inherited }).filter(([key]) => !key.startsWith('SLACK_')));
+  const env = Object.fromEntries(Object.entries({ ...file, ...inherited }).filter(([key]) => !key.startsWith('SLACK_') && key !== 'GITHUB_ISSUES_TOKEN'));
   const command = path.join(root, '.runtime/agentic-api/target/release/agentic-server');
   if (!existsSync(command)) throw new Error('Install the source gateway first: npm run gateway:install');
   env.AGENTIC_API_HOME ||= path.join(root, '.runtime/gateway-data');

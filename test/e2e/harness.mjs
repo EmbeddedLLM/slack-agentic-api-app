@@ -38,6 +38,13 @@ export async function startBot(extraEnv = {}) {
       } else complete('', { output: [{ type: 'function_call', name: 'create_teams_meeting', call_id: 'teams_call',
         arguments: JSON.stringify({ subject: 'Design review', starts_at: null, duration_minutes: 30, attendees: mode.startsWith('teams-invites') ? ['UALICE', 'bob@example.org'] : [] }) }] });
     }
+    else if (['github-issue', 'github-issue-failure', 'github-issue-malformed'].includes(mode)) {
+      if (request.input.some(item => item.type === 'function_call_output')) {
+        if (mode === 'github-issue-failure') return send({ type: 'error', error: { code: 'provider_error' } });
+        complete(mode === 'github-issue-malformed' ? '{"name":"create_github_issue","arguments":{}}' : 'The issue is ready.');
+      } else complete('', { output: [{ type: 'function_call', name: 'create_github_issue', call_id: 'github_issue_call',
+        arguments: JSON.stringify({ title: 'Login stays blank', body: 'After signing in, the page stays blank.' }) }] });
+    }
     else if (['poll', 'poll-malformed', 'document'].includes(mode)) {
       const isPoll = mode.startsWith('poll');
       if (request.input.some(item => item.type === 'function_call_output')) complete(mode === 'poll-malformed' ? '{"name":"create_poll","arguments":{}}' : isPoll ? 'The poll is ready in this thread.' : 'The document is uploaded and bookmarked.');
@@ -64,7 +71,7 @@ export async function startBot(extraEnv = {}) {
     BOT_PEER_STATE_DIR: path.join(dir, 'bot-peers'),
     SLACK_TOOLS_DIR: path.join(dir, 'slack-tools'),
     AGENTIC_SESSION_DIR: path.join(dir, 'sessions'), HINTS_FILE: path.join(dir, 'hints.json'),
-    INPUT_FILES_DIR: path.join(dir, 'inputs'), SLACK_REACTIONS: 'false', TEAMS_ENABLED: 'false',
+    INPUT_FILES_DIR: path.join(dir, 'inputs'), SLACK_REACTIONS: 'false', TEAMS_ENABLED: 'false', GITHUB_ISSUES_ENABLED: 'false',
     AGENTIC_TOOLS: 'web_search', AGENTIC_TOOLS_TRUSTED: 'web_search', RESEARCH_MULTI_AGENT: 'false', ...extraEnv,
   });
   let ts = 1000;

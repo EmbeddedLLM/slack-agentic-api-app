@@ -79,11 +79,12 @@ test('configuration keeps Slack credentials out of the gateway and gateway secre
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(path.join(root, '.runtime/agentic-api/target/release'), { recursive: true });
   writeFileSync(path.join(root, '.runtime/agentic-api/target/release/agentic-server'), 'fixture');
-  writeFileSync(path.join(root, '.env.gateway'), 'YOU_API_KEY=test-you-secret\nGATEWAY_PORT=9002\nLLM_API_BASE=http://127.0.0.1:6767\n');
+  writeFileSync(path.join(root, '.env.gateway'), 'YOU_API_KEY=test-you-secret\nGITHUB_ISSUES_TOKEN=private-issue-token\nGATEWAY_PORT=9002\nLLM_API_BASE=http://127.0.0.1:6767\n');
   const env = { SLACK_APP_TOKEN: 'test-slack', AGENTIC_WS_URL: 'ws://127.0.0.1:9002/v1/responses' };
   const settings = runtimeSettings(root, env);
   assert.equal(settings.gateway.env.SLACK_APP_TOKEN, undefined);
   assert.equal(settings.gateway.env.YOU_API_KEY, 'test-you-secret');
+  assert.equal(settings.gateway.env.GITHUB_ISSUES_TOKEN, undefined);
   assert.equal(settings.bot.env.YOU_API_KEY, undefined);
   assert.equal(settings.bot.env.SLACK_APP_TOKEN, 'test-slack');
   assert.equal(settings.readinessUrl, 'http://127.0.0.1:9002/ready');
