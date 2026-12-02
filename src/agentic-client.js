@@ -12,6 +12,13 @@ export class AgenticError extends Error {
   }
 }
 
+function contextLimitError(error) {
+  if (error?.code === 'context_length_exceeded' || /maximum context length|context[_ ](?:length|window)[_ ](?:exceeded|limit)|prompt (?:is )?too long/i.test(error?.message || '')) {
+    return new AgenticError('The conversation and retrieved results exceeded the model’s context limit. Ask for a narrower query or start a new Slack thread.', 'context_length_exceeded');
+  }
+  return null;
+}
+
 export function atomicJSON(file, value) {
   mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const temp = `${file}.${randomUUID()}.tmp`;
@@ -257,6 +264,8 @@ export class AgenticClient {
               }).catch(error => finish(error instanceof AgenticError ? error : new AgenticError('Local tool execution failed.')));
             }
             if (event.type === 'error') {
+              const contextError = contextLimitError(event.error);
+              if (contextError) throw contextError;
               const code = typeof event.error?.code === 'string' ? event.error.code : '';
               const missing = code === 'previous_response_not_found';
               if (/code_interpreter.*(?:disabled|not ready)/i.test(event.error?.message || '')) {
@@ -268,6 +277,8 @@ export class AgenticClient {
             }
             if (steering.deferTerminal(event)) return;
             if (['response.failed', 'response.incomplete'].includes(event.type)) {
+              const contextError = contextLimitError(event.response?.error);
+              if (contextError) throw contextError;
               throw new AgenticError('The model response did not finish. Try a smaller request or raise the output limit.', event.type);
             }
             if (event.type === 'response.completed') {

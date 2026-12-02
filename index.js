@@ -988,7 +988,10 @@ async function runAgent(prompt, { tools = '', sessionFile = '', images = [], mul
     if (sessionFile) atomicJSON(sessionFile, { responseId: response.id });
     return outputText(response).trim();
   } catch (error) {
-    if (error instanceof AgenticError) throw new UserFacingError(error.message);
+    if (error instanceof AgenticError) {
+      log('gateway_error', { id: job.id, code: /^[a-zA-Z0-9_.-]{1,64}$/.test(error.code) ? error.code : 'unknown' });
+      throw new UserFacingError(error.message);
+    }
     throw error;
   } finally {
     job.abort = null;

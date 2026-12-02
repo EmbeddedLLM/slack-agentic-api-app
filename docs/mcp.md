@@ -47,12 +47,17 @@ Human members and admins receive these tools when their role has `kanban: true` 
 ```text
 @Meow-AI show the columns on our AgentKanban board
 @Meow-AI list the issues in In Progress
+@Meow-AI which high priority tickets are not in progress yet?
 @Meow-AI create an issue in Backlog titled Update the onboarding guide
 @Meow-AI move issue ABC-12 to In Progress
 @Meow-AI add a comment to ABC-12: the setup guide is ready for review
 ```
 
 The model resolves actual issue/column IDs before writing and acts on an explicit request. Assignments need a verified AgentKanban member ID; Slack user IDs are not board member IDs, and “assign to me” does not automatically mean the shared key owner. This server does not expose issue deletion or editing existing titles/descriptions. Board text is untrusted evidence. Replies and confirmations stay in the requesting Slack thread.
+
+For status queries, the model resolves the relevant columns before listing tickets and uses `status_id` filters with pages of at most 50. “Not in progress yet” means waiting-to-start columns such as Backlog and To do, excluding In progress, In review, Done and Cancelled. Priority queries use the returned `priority` field; priority notes in descriptions are identified separately. The current server has no priority filter or compact field selection, so searching descriptions for “high” would miss tickets whose priority is set only in the field.
+
+Issue listings include full descriptions. Loading every column can exceed the model's context limit even when each page succeeds. Increasing the request timeout does not fix that limit. The bot now explains context overflow and suggests a narrower query or a new thread, rather than reporting a generic gateway rejection. The runtime log records the error category without the provider's raw response. Large inventory requests may still need to be split by column or topic.
 
 Rotate the key in `.env.gateway` and restart the launcher. If a write’s result is uncertain, inspect the board before retrying; the remote server does not advertise an idempotency key for writes.
 

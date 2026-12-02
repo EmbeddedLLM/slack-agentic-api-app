@@ -34,6 +34,20 @@ test('missing parent is surfaced without replay or retry', async t => {
   assert.equal(gateway.requests.length, 1);
 });
 
+test('oversized tool history explains the context limit without exposing upstream content or retrying', async t => {
+  for (const terminal of ['error', 'response.failed']) {
+    const error = { code: 'upstream_error', message: 'LLM request failed (400 Bad Request): This model\'s maximum context length is 65536 tokens. private-token-value' };
+    const { gateway, client } = await fixture(t, ({ send }) => send(terminal === 'error' ? { type: terminal, error } : { type: terminal, response: { error } }));
+    await assert.rejects(client.respond({ input: 'find pending tickets' }), err => {
+      assert.equal(err.code, 'context_length_exceeded');
+      assert.match(err.message, /narrower query/);
+      assert.ok(!err.message.includes('private-token-value'));
+      return true;
+    });
+    assert.equal(gateway.requests.length, 1);
+  }
+});
+
 for (const type of ['response.failed', 'response.incomplete']) {
   test(`${type} is never committed as a successful answer`, async t => {
     const { client } = await fixture(t, ({ send }) => send({ type, response: response('partial') }));

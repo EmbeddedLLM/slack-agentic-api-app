@@ -9,6 +9,11 @@ const declared = request.tools.find(tool => tool.server_label === 'vibe_kanban')
 ok(declared?.allowed_tools.length === 7 && declared.allowed_tools.includes('create_issue'), 'human member receives the seven verified board tools');
 ok(!declared.headers && !declared.server_url, 'only a trusted gateway label enters the request');
 ok(/shared authenticated board member/.test(request.instructions) && /only when the requester explicitly asks/.test(request.instructions), 'model receives board identity and mutation guidance');
+bot.setMode('context-limit');
+await bot.mention('UMEM', 'which high priority tickets are not in progress yet?');
+const failure = J(bot.calls.filter(call => call.m === 'chat.update').at(-1));
+ok(failure.includes('context limit') && failure.includes('narrower query') && !failure.includes('private-provider-details'), 'oversized board results produce an actionable, sanitized thread reply');
+bot.setMode('complete');
 await bot.mention('UVIEW', 'list the Kanban board');
 ok(!bot.gateway.requests.at(-1).tools.some(tool => tool.server_label === 'vibe_kanban'), 'viewer cannot access the board');
 const policyFile = path.join(bot.dir, 'access.json');

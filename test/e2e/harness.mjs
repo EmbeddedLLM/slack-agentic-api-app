@@ -29,6 +29,7 @@ export async function startBot(extraEnv = {}) {
     else if (/Summarize the report above/.test(prompt)) complete('Milvus and Qdrant have different tradeoffs. [source](https://example.org/source)');
     else if (mode === 'steerchat') { activeStreams.set(socket, { id }); send({ type: 'response.created', response: { id, status: 'in_progress' } }); return; }
     else if (mode === 'slowchat') return;
+    else if (mode === 'context-limit') return send({ type: 'error', error: { code: 'upstream_error', message: 'maximum context length exceeded: private-provider-details' } });
     else if (mode === 'code') complete('The result is 42.', { output: [{ type: 'code_interpreter_call', status: 'completed', outputs: [{ type: 'logs', logs: '42' }] }, ...response('The result is 42.').output] });
     else if (mode === 'multi') complete('combined answer', { output: [{ ...response('child details').output[0], agent: { agent_name: '/root/helper' } }, { ...response('combined answer').output[0], agent: { agent_name: '/root' }, phase: 'final_answer' }] });
     else if (['teams', 'teams-failure', 'teams-malformed', 'teams-invites', 'teams-invites-failure'].includes(mode)) {
