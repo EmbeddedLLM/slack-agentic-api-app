@@ -1,0 +1,7 @@
+Built-in image_gen edit of assets/Mei-Yao.png.jpeg.
+Exported as a 1024x1024 JPEG at quality 90 to fit Slack's upload size limit.
+
+Use case: identity-preserve.
+Asset type: square Slack app profile avatar for Mei-Yao.
+Input image 1 is the exact edit target, not a loose inspiration.
+Reframe this existing portrait into a 1:1 square avatar, approximately 1024x1024, filled edge to edge with the artwork. Make the cat's face and bright golden-yellow eyes prominent and legible at small Slack icon sizes. Frame the head and upper chest, preserving both ears with a small margin, the gold-and-red floral hair ornament on the left, and the recognizable red floral Chinese dress collar and shoulders. Keep the cat's exact identity, black fluffy fur, facial expression, eye shape, head angle, lighting, textures and illustration style. Preserve the warm peach floral background within the new framing. This is a faithful avatar reframing, not a new character design. No white sidebars, letterboxing, borders, added text, watermark, extra objects or decorative icon frame. Keep the face safely inside the central area for rounded Slack corners. Do not stretch the image.

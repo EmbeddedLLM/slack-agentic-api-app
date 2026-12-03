@@ -14,7 +14,7 @@ const reply = bot.calls.filter(c => c.m === 'chat.update').at(-1).a;
 ok(J(reply).includes('/teams-calls meeting [Design review]') && J(reply).includes('outside this thread'), 'reply contains the actual command and correct composer location');
 ok(!J(reply).includes('The meeting is ready') && !J(reply).includes('teams.microsoft.com'), 'optimistic model text cannot invent a created meeting or join link');
 ok(!bot.ephemerals().some(text => text.includes('TESTCODE')), 'Microsoft authentication is left to the official app');
-ok(bot.calls.filter(c => c.m === 'chat.postMessage').every(c => c.a.thread_ts === bot.lastTs), 'Meow-AI only posts instructions in the original thread');
+ok(bot.calls.filter(c => c.m === 'chat.postMessage').every(c => c.a.thread_ts === bot.lastTs), 'Mei-Yao only posts instructions in the original thread');
 await bot.mention('UMEM', 'teams disconnect');
 ok(bot.ephemerals().at(-1).includes('/teams-calls logout'), 'disconnect points to the official app’s supported command');
 await bot.dm('UMEM', 'create a Teams call');

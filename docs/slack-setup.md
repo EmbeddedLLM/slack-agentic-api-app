@@ -29,13 +29,15 @@ The start hook uses `exec node scripts/start-app.js` on Linux/macOS. This superv
 
 ### App icon
 
-The Meow-AI cat avatar is saved at `assets/meow-ai.png`. With Slack CLI 4.7 or newer, upload it when starting the app:
+The square Mei-Yao cat avatar is saved at `assets/mei-yao-avatar.jpg` (1024 × 1024). The original portrait is preserved at `assets/Mei-Yao.png.jpeg`. With Slack CLI 4.7 or newer, upload the square avatar when starting the app:
 
 ```bash
-SLACK_CLI_APP_ICON_PATH=assets/meow-ai.png slack run --app A_YOUR_APP_ID --team T_YOUR_TEAM_ID --manifest-source remote
+SLACK_CLI_APP_ICON_PATH=assets/mei-yao-avatar.jpg slack run --app A_YOUR_APP_ID --team T_YOUR_TEAM_ID --manifest-source remote
 ```
 
-The CLI prints `Updated app icon` when Slack accepts the upload. Substitute your own square image path to use different branding. See Slack's [icon upload support](https://docs.slack.dev/changelog/2026/08/28/slack-cli/) and [icon path environment variable](https://docs.slack.dev/changelog/2026/05/19/slack-cli/).
+The CLI prints `Updated app icon` when Slack accepts the upload. Substitute your own image path to use different branding. See Slack's [icon upload support](https://docs.slack.dev/changelog/2026/08/28/slack-cli/) and [icon path environment variable](https://docs.slack.dev/changelog/2026/05/19/slack-cli/).
+
+The default app and bot display name is **Mei-Yao**. Type `@mei-yao` and select the bot from Slack's mention suggestions. For an existing app, update both `display_information.name` and `features.bot_user.display_name` in its remote manifest. Keeping the same app and bot IDs preserves existing mentions, channel access and authentication.
 
 ### Upgrade for polls and channel documents
 

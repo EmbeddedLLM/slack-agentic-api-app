@@ -1,9 +1,9 @@
 # Open issues in a private GitHub repository
 
-Members can ask Meow-AI to open a new issue and receive its link in the same Slack thread:
+Members can ask Mei-Yao to open a new issue and receive its link in the same Slack thread:
 
 ```text
-@Meow-AI open a GitHub issue: the login page stays blank after signing in.
+@mei-yao open a GitHub issue: the login page stays blank after signing in.
 Expected behavior: show the dashboard. It happens in Firefox after refreshing.
 ```
 
@@ -14,7 +14,7 @@ The `create_github_issue` function accepts a title, Markdown description, and ID
 Attach the image to the same Slack message as your request:
 
 ```text
-@Meow-AI open a bug issue: the login page stays blank after signing in.
+@mei-yao open a bug issue: the login page stays blank after signing in.
 Attach this screenshot to the issue.
 ```
 
@@ -80,7 +80,7 @@ For attachments, the app also checks permission before each upload. Only direct 
 
 One Slack request can create one issue. Concurrent calls, repeated model calls and process restarts reuse its saved receipt. The function records an attempt before contacting GitHub. Because issue creation provides no idempotency key, a timeout or uncertain network response is **not automatically retried**. Ask a maintainer to check the repository before sending a new creation request; a new Slack message is a new request and can create a duplicate.
 
-A successful creation receipt is preserved even if the model fails afterward. If GitHub confirms creation but returns an unreadable body or unverified URL, Meow-AI reports that the issue exists without inventing its link. Failed responses are sanitized and do not expose credentials or configuration details to members.
+A successful creation receipt is preserved even if the model fails afterward. If GitHub confirms creation but returns an unreadable body or unverified URL, Mei-Yao reports that the issue exists without inventing its link. Failed responses are sanitized and do not expose credentials or configuration details to members.
 
 All selected images must finish uploading before issue creation. If an upload fails or the request is cancelled, the app does not create an issue with missing images and does not automatically retry the upload. Files already accepted by GitHub may remain there even when no issue is created; known asset URLs are retained in the private local receipt. A crash during upload is distinguished from an uncertain issue-creation response. Sending a new Slack request can upload those images again.
 

@@ -39,7 +39,7 @@ export class TeamsAccounts {
     return { key, service: this.accounts.get(key) };
   }
   async disconnect(job) {
-    if (this.config.mode === 'slack_calls') return 'To disconnect the official Teams Calls app, send `/teams-calls logout` in the main channel or DM message box and confirm there. Meow-AI does not hold that Microsoft sign-in.';
+    if (this.config.mode === 'slack_calls') return 'To disconnect the official Teams Calls app, send `/teams-calls logout` in the main channel or DM message box and confirm there. Mei-Yao does not hold that Microsoft sign-in.';
     if (this.config.mode !== 'per_user') return 'This installation uses a shared organizer. Ask an admin to manage its sign-in.';
     const { key, service } = this.account(job);
     const pending = this.signIns.get(key);

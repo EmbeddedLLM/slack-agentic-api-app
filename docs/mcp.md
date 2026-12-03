@@ -45,12 +45,12 @@ The launcher adds a trusted `[mcp_servers.vibe_kanban]` block to gateway home wi
 Human members and admins receive these tools when their role has `kanban: true` (the default). Viewers and bot peers do not. Set `roles.member.kanban` to `false` in `access.json` to disable member access. All authorized users share the project and identity allowed by this key; the integration does not use each Slack member’s personal AgentKanban login. Connect a project you intend to share with those users.
 
 ```text
-@Meow-AI show the columns on our AgentKanban board
-@Meow-AI list the issues in In Progress
-@Meow-AI which high priority tickets are not in progress yet?
-@Meow-AI create an issue in Backlog titled Update the onboarding guide
-@Meow-AI move issue ABC-12 to In Progress
-@Meow-AI add a comment to ABC-12: the setup guide is ready for review
+@mei-yao show the columns on our AgentKanban board
+@mei-yao list the issues in In Progress
+@mei-yao which high priority tickets are not in progress yet?
+@mei-yao create an issue in Backlog titled Update the onboarding guide
+@mei-yao move issue ABC-12 to In Progress
+@mei-yao add a comment to ABC-12: the setup guide is ready for review
 ```
 
 The model resolves actual issue/column IDs before writing and acts on an explicit request. Assignments need a verified AgentKanban member ID; Slack user IDs are not board member IDs, and “assign to me” does not automatically mean the shared key owner. This server does not expose issue deletion or editing existing titles/descriptions. Board text is untrusted evidence. Replies and confirmations stay in the requesting Slack thread.

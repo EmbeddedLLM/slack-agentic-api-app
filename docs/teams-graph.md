@@ -3,18 +3,18 @@
 Ask in a channel or DM:
 
 ```text
-@Meow-AI create a Teams meeting link for a 30-minute design review now
-@Meow-AI create a Teams meeting for 15 January 2027 at 2pm Malaysia time, for one hour, and invite @Alice and bob@example.com
+@mei-yao create a Teams meeting link for a 30-minute design review now
+@mei-yao create a Teams meeting for 15 January 2027 at 2pm Malaysia time, for one hour, and invite @Alice and bob@example.com
 ```
 
 The `create_teams_meeting` function creates a real meeting under **the requester’s own Microsoft work/school account** and returns its join link in the original Slack thread.
 
-1. Ask Meow-AI to create a meeting with a date, time, timezone and duration (or say “now”). Include email addresses or real Slack @mentions for the people to invite.
+1. Ask Mei-Yao to create a meeting with a date, time, timezone and duration (or say “now”). Include email addresses or real Slack @mentions for the people to invite.
 2. If you have not connected Microsoft, or sign-in has expired, the bot sends a **private sign-in prompt**, visible only to you in that thread.
 3. Open the Microsoft link, enter the short code, and sign in within five minutes. Do not send the code or your password to the bot.
 4. The bot creates the meeting automatically, submits invitations through Microsoft when attendees are specified, and posts the confirmed join link and invitee list in the same thread.
 
-Later requests reuse your saved authorization. Each Slack member has separate credentials; nobody inherits another member’s account. Send `@Meow-AI teams disconnect` to remove your own saved sign-in. You can use the existing Cancel button while signing in; cancellation or failed sign-in creates no meeting.
+Later requests reuse your saved authorization. Each Slack member has separate credentials; nobody inherits another member’s account. Send `@mei-yao teams disconnect` to remove your own saved sign-in. You can use the existing Cancel button while signing in; cancellation or failed sign-in creates no meeting.
 
 Sign-in requires you to be active in Slack: ephemeral prompts disappear across sessions. A pending sign-in occupies a normal request slot for at most five minutes. If the bot restarts before sign-in finishes, request the meeting again. Microsoft tokens, passwords and sign-in codes never enter the model conversation.
 
@@ -31,7 +31,7 @@ Use real Slack mentions (select the person in Slack) or complete email addresses
 This registration is separate from your Slack app. If you already have an appropriate Microsoft registration, open its Overview page instead of creating another.
 
 1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) with your work/school account. Open **Entra ID → App registrations → New registration**. Your organization may require an administrator to do this.
-2. Name it `Meow-AI Teams meetings`. Select **Accounts in this organizational directory only** and register. A redirect URI is not needed for device-code sign-in.
+2. Name it `Mei-Yao Teams meetings`. Select **Accounts in this organizational directory only** and register. A redirect URI is not needed for device-code sign-in.
 3. On **Overview**, copy **Application (client) ID** and **Directory (tenant) ID**. The client ID identifies this Microsoft app; the tenant ID identifies your Microsoft organization. Both are UUIDs, not secrets. A Slack client ID or workspace ID will not work.
 4. Under **Authentication → Advanced settings**, enable **Allow public client flows**, then save. Portal layouts with separate settings tabs may show this setting there.
 5. Under **API permissions → Add a permission → Microsoft Graph → Delegated permissions**, add **OnlineMeetings.ReadWrite** and **Calendars.ReadWrite**. Grant administrator consent if your organization requires it. Remove unused permissions from a new dedicated registration.
@@ -64,7 +64,7 @@ Microsoft’s MSAL library refreshes saved tokens. If your organization requires
 
 ### Already using Slack’s Microsoft Teams Calls app?
 
-Members can use `/teams-calls` directly through that app. Its documented integration does not expose meeting creation to another bot or share its Microsoft OAuth credentials with Meow-AI. Use the same Microsoft account when authorizing Meow-AI, but grant this app its own permission once. See [Slack’s Teams Calls guide](https://slack.com/help/articles/360046159513-Microsoft-Teams-Calls-for-Slack).
+Members can use `/teams-calls` directly through that app. Its documented integration does not expose meeting creation to another bot or share its Microsoft OAuth credentials with Mei-Yao. Use the same Microsoft account when authorizing Mei-Yao, but grant this app its own permission once. See [Slack’s Teams Calls guide](https://slack.com/help/articles/360046159513-Microsoft-Teams-Calls-for-Slack).
 
 ### Optional shared organizer
 
@@ -105,6 +105,6 @@ The directory is private (`0700`); credential and meeting files are private (`06
 - **Cannot resolve an invitee:** give their email address explicitly, or grant the Slack `users:read.email` scope and reinstall the app. Missing/private emails, inactive users and bots cannot be resolved as invitees. No subset of the requested list is invited when resolution fails.
 - **Calendar event created but link missing:** check Outlook. The invitation may already have been sent; do not request a duplicate event.
 - **Rate limit (429):** wait before trying again. New Slack messages have new meeting IDs.
-- **Corrupt cache:** send `@Meow-AI teams disconnect`, then request a meeting again. For shared mode, stop the bot and run `npm run teams:logout` followed by `npm run teams:login`. Meeting records remain.
+- **Corrupt cache:** send `@mei-yao teams disconnect`, then request a meeting again. For shared mode, stop the bot and run `npm run teams:logout` followed by `npm run teams:login`. Meeting records remain.
 
 `teams disconnect` removes only the requesting member’s local credentials. In shared mode, `npm run teams:logout` removes the shared organizer credentials. It does not delete meetings or revoke consent in Microsoft. Revoke Microsoft consent separately if retiring the integration.

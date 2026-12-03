@@ -8,14 +8,14 @@ try {
     console.log('Teams mode: official Microsoft Teams Calls for Slack. No tenant/client IDs are needed.');
     if (command === 'login') console.log('In Slack, open Apps → Microsoft Teams Calls → Home → Connect, then sign in to Microsoft.');
     if (command === 'logout') console.log('In the main channel or DM composer, send /teams-calls logout and confirm there.');
-    if (command === 'status') console.log(`Meow-AI command handoff: ${auth.config.enabled ? 'enabled' : 'disabled'}\nThe official app’s installation/sign-in status must be checked in Slack. Meow-AI does not create meetings in this mode.`);
+    if (command === 'status') console.log(`Mei-Yao command handoff: ${auth.config.enabled ? 'enabled' : 'disabled'}\nThe official app’s installation/sign-in status must be checked in Slack. Mei-Yao does not create meetings in this mode.`);
   } else if (auth.config.mode === 'per_user' && ['login', 'status', 'logout'].includes(command)) {
     if (command !== 'logout') auth.validate();
     if (command === 'status') {
       console.log(`Teams configuration: OK\nOrganizer: each Slack requester\nTool enabled: ${auth.config.enabled ? 'yes' : 'no (set TEAMS_ENABLED=true)'}`);
       console.log('Each member signs in privately when requesting a meeting. No meeting was created.');
     } else {
-      console.log(command === 'login' ? 'Ask Meow-AI in Slack to create a Teams meeting. It will send you private Microsoft sign-in instructions when needed.' : 'To remove your own Microsoft sign-in, send @Meow-AI teams disconnect in Slack.');
+      console.log(command === 'login' ? 'Ask Mei-Yao in Slack to create a Teams meeting. It will send you private Microsoft sign-in instructions when needed.' : 'To remove your own Microsoft sign-in, send @mei-yao teams disconnect in Slack.');
       console.log('The terminal login/logout commands manage an organizer only when TEAMS_ORGANIZER_MODE=shared.');
     }
   } else if (command === 'login') {
